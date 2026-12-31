@@ -1,0 +1,682 @@
+/* Portfolio of Rodrigo Yoshimoto. Plain CSS, no build step.
+   Breakpoints
+   - Phone: up to 767px wide, or under 500px tall (sideways)
+   - Tablet: 768 to 1099px on inner pages, 768 to 1199px on the home
+   - Desktop: from 1100px on inner pages, from 1200px on the home
+   js/site.js sets html[data-menu] to "side" (drawer beside the menu)
+   or "unfold" (links open inside the menu). */
+
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("../fonts/host-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("../fonts/host-grotesk-latin-ext.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --ink: #0b0b0e;
+  --paper: #ffffff;
+  --blue: #1e3a96;
+  --orange: #d6541c;
+  --line: #c9ccd3;
+  --grey: #565b66;
+
+  --rail: 320px;
+  --drawer: 320px;
+  --rail-top: 40px;
+  --rail-bottom: 32px;
+  --rail-gap: 56px;
+  --head: 244px; /* stamp + name: one height for both, so drawer links line up with the menu */
+  --row: 44px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Host Grotesk", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; /* Apple screens only */
+}
+h1, h2, h3, p, ol, dl, dd, figure { margin: 0; padding: 0; }
+ol { list-style: none; }
+h1, h2, h3 { font-weight: 500; }
+.big, .sub a, .next strong, .next-text span, .reading { text-wrap: balance; }
+a { color: inherit; }
+a, button { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg { flex: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.grey { color: var(--grey); }
+.art { image-rendering: pixelated; }
+.art.scaled, .art.photo { image-rendering: auto; }
+
+.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 9;
+  padding: 12px 16px; background: var(--ink); color: var(--paper);
+}
+.skip:focus { top: 12px; }
+
+/* ---------- Menu ---------- */
+.rail {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 var(--rail);
+  width: var(--rail);
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+}
+.rail-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--rail-top) 20px var(--rail-bottom);
+  background: var(--paper);
+}
+.inner .rail-in { position: sticky; top: 0; height: 100vh; }
+
+.who { display: flex; flex-direction: column; gap: 24px; }
+/* The stamp file is 840 x 576, three times this size, for sharp screens.
+   The postmark lines hang below the stamps, into the gap above the name */
+.stamp { position: relative; left: 10px; flex: none; display: block; width: 280px; height: 192px; margin-bottom: -24px; max-width: none; }
+[data-menu="side"] .who { height: var(--head); }
+a.who { color: inherit; text-decoration: none; }
+a.who:hover .full, a.who:focus-visible .full { color: var(--blue); }
+.name { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
+.name .full { font-size: 26px; line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; }
+.name .role { line-height: 1.45; color: var(--grey); }
+
+.menu { display: flex; flex-direction: column; gap: 2px; }
+.item { display: flex; flex-direction: column; }
+.top {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: var(--row); padding: 0 12px;
+  border: 0; background: var(--paper); color: var(--ink);
+  font-size: 18px; font-weight: 500; text-align: left; text-decoration: none;
+}
+.top span { flex: 1; }
+/* Icon lines about 2px thick on screen, to match the stems of the 500 weight */
+.top svg { flex: none; stroke-width: 2.3; }
+.top .chev { stroke-width: 2.8; }
+/* The blue is a solid block that opens from the left, so it is never a washed-out blue */
+.top, .sub a, .sub-links > span, .index a { background: linear-gradient(var(--blue), var(--blue)) 0 0 / 0 100% no-repeat; }
+.item.open > .top,
+.rail:not(.busy) .here > .top { background-size: 100% 100%; color: var(--paper); }
+
+/* Email, LinkedIn and GitHub: a quieter group under a line */
+.direct .top { min-height: 38px; color: var(--grey); font-size: 16px; }
+.direct .top svg { width: 18px; height: 18px; margin: 0 1px; stroke-width: 2.1; }
+.direct.first { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (hover: none) { .direct .top { min-height: 44px; } }
+
+/* A closed list is hidden, also from the keyboard, but keeps its place so it can ease open.
+   Unfolding: the row grows from 0 to the height of the links. Side: the drawer slides out from the menu */
+.sub { display: grid; grid-template-rows: 0fr; visibility: hidden; overflow: hidden; }
+.sub-links { min-height: 0; }
+[data-menu="unfold"] .sub-links { overflow: hidden; }
+.item.open > .sub { grid-template-rows: 1fr; margin-top: 2px; visibility: visible; }
+.sub a, .sub-links > span {
+  display: flex; align-items: center; min-height: 48px; padding: 8px 12px 8px 44px;
+  font-size: 17px; line-height: 1.3; text-decoration: none;
+}
+.sub-links > span { color: var(--grey); }
+.sub-links { display: flex; flex-direction: column; gap: 2px; }
+.sub-head { display: none; }
+[data-menu="unfold"] .item.open > .top .chev,
+[data-menu="unfold"] .chev { transform: rotate(90deg); }
+[data-menu="unfold"] .item.open > .top .chev { transform: rotate(-90deg); }
+
+[data-menu="side"] .item > .sub {
+  display: flex; flex-direction: column;
+  position: absolute; left: 100%; top: 0; bottom: 0; z-index: 2; margin: 0;
+  width: var(--drawer); padding: var(--rail-top) 20px;
+  gap: var(--rail-gap);
+  background: var(--paper); border-right: 1px solid var(--line);
+}
+[data-menu="side"] .item.open > .sub { overflow: visible; }
+[data-menu="side"] .sub-head { display: block; min-height: var(--head); padding: 0 12px; }
+[data-menu="side"] .sub-title { font-size: 27px; line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; }
+[data-menu="side"] .sub-links { display: flex; flex-direction: column; gap: 2px; margin-top: calc(var(--i) * (var(--row) + 2px)); }
+[data-menu="side"] .top { line-height: 24px; }
+[data-menu="side"] .sub a, [data-menu="side"] .sub-links > span { min-height: 44px; padding: 8px 12px; font-size: 18px; line-height: 24px; }
+
+.flow { display: none; }
+
+/* Selected Work: on a computer the drawer is wide, with the result of each case under its name */
+.sub .change, .sub .org { display: none; }
+.sub strong { font-weight: inherit; }
+@media (min-width: 1100px) and (min-height: 500px) {
+  [data-menu="side"] .item > .cases { width: 521px; padding: 40px 28px 32px; gap: 28px; }
+  [data-menu="side"] .item.open > .cases { overflow-y: auto; }
+  [data-menu="side"] .cases .sub-head { display: flex !important; flex-direction: column; gap: 8px; min-height: 0 !important; }
+  [data-menu="side"] .cases .sub-title { font-size: 64px !important; line-height: 0.98 !important; letter-spacing: -0.045em !important; }
+  [data-menu="side"] .cases .sub-links { margin-top: 0 !important; }
+  [data-menu="side"] .cases .sub-links a { flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 12px !important; font-size: 16px !important; font-weight: 400; }
+  [data-menu="side"] .cases strong { font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; }
+  [data-menu="side"] .cases .change { display: block; line-height: 1.45; }
+  [data-menu="side"] .cases .org { display: block; font-size: 13px; line-height: 1.5; color: var(--grey); }
+  [data-menu="side"] .cases a:hover .org, [data-menu="side"] .cases a:focus-visible .org,
+  [data-menu="side"] .cases a:active .org { color: #dbe3f8; }
+  /* One tall gradient beside the drawer. Each case is a stop on it, from night to sunrise:
+     it is three windows tall, so the four steps between the five cases are half a window each */
+  [data-menu="side"] .flow { display: block; position: absolute; inset: 0 0 0 519px; overflow: hidden; opacity: 0; }
+  [data-menu="side"] .flowing .flow { opacity: 1; }
+  [data-menu="side"] .flow img { inset: 0 auto auto 0; height: 300%; transform: translateY(calc(var(--stop, 0) * -100% / 6)); }
+  [data-menu="side"] .flowing .credit { display: none !important; }
+}
+@media (min-width: 1100px) and (min-height: 500px) and (max-height: 880px) {
+  [data-menu="side"] .item > .cases { padding: 24px 28px 20px; gap: 16px; }
+  [data-menu="side"] .cases .sub-title { font-size: 48px !important; }
+  [data-menu="side"] .cases .sub-links a { gap: 2px; padding: 9px 12px !important; }
+  [data-menu="side"] .cases strong { font-size: 19px; }
+}
+@media (min-width: 1100px) and (min-height: 500px) and (max-height: 640px) {
+  [data-menu="side"] .cases .change { display: none; }
+}
+
+/* Languages: the last menu item. The one being read is black with a check, the others wait in grey */
+.sub a[aria-current] { color: var(--blue); font-weight: 500; }
+.sub-links .on { gap: 10px; color: var(--ink); font-weight: 500; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Home ---------- */
+.home-page { display: flex; min-height: 100vh; min-height: 100svh; }
+.back { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #0e1c54; }
+.back img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+
+/* What matters in these two stands on the left, just past the drawer, so the right side is what gets cropped */
+.home .back img[src$="ponte.webp"] { object-position: 0 40%; }
+.home .back img[src$="santiago.webp"] { object-position: 0 12%; } /* keeps the mountains on wide screens */
+
+/* Photo credit: a paper label in the corner, only while its own photo is showing */
+.credit {
+  display: none; position: absolute; right: 0; bottom: 0; padding: 3px 6px;
+  background: var(--paper); color: var(--grey); font-size: 10px; line-height: 1.3;
+}
+.back img[src$="hollywood.webp"].now ~ .of-hollywood,
+.back img[src$="ponte.webp"].now ~ .of-ponte,
+.back img[src$="santiago.webp"].now ~ .of-santiago,
+.back img[src$="japan.webp"].now ~ .of-japan,
+.back img[src$="earth.webp"].now ~ .of-earth { display: block; }
+
+/* Tablet: the picture fits the full height, aligned left */
+@media (max-width: 1199px) {
+  .home { --row: 52px; }
+  .home .top { font-size: 19px; }
+  .home .direct .top { font-size: 17px; }
+  .home .back img { object-position: 0 50%; }
+  .home .back img[src$="hollywood.webp"] { object-position: 55% 50%; }
+  .home .back img[src$="earth.webp"] { object-position: 58% 50%; }
+}
+/* Upright tablet: the picture is a tall strip, so it moves to keep the bridge and the tower in view */
+@media (max-width: 1199px) and (orientation: portrait) {
+  .home .back img[src$="ponte.webp"] { object-position: 36% 40%; }
+  .home .back img[src$="santiago.webp"] { object-position: 22% 12%; }
+}
+@media (max-width: 1199px) and (max-height: 900px) {
+  .home { --rail-gap: 20px; --rail-top: 20px; --rail-bottom: 12px; --row: 46px; }
+  .home[data-page] .sub a, .home[data-page] .sub-links > span { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* Desktop windows that are not tall enough for the stamp */
+@media (min-width: 768px) and (max-height: 640px) {
+  .home, .inner { --rail-top: 24px; --rail-bottom: 20px; --rail-gap: 32px; --head: 53px; }
+  .stamp { display: none; }
+}
+
+/* Phone, upright: picture on top, menu at the bottom */
+@media (max-width: 767px) {
+  .home-page { display: grid; grid-template-rows: minmax(133px, 1fr) auto; }
+  .home .rail, .home .rail-in { display: contents; }
+  .home .back { grid-area: 1 / 1; }
+  .home .back img, .home .back img[src] { height: 100%; object-position: 50% 50%; }
+  .home .who { grid-area: 1 / 1; z-index: 1; align-self: start; justify-self: start; margin: 24px 8px 16px; padding: 12px 0; background: var(--paper); }
+  .stamp { display: none; }
+  .home .menu { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(3, auto); column-gap: 0; align-content: start; min-height: 542px; padding: 16px 8px 24px; border-top: 1px solid var(--line); }
+  /* Email, LinkedIn and GitHub share one row, with the line across all three */
+  .home .item { grid-column: 1 / -1; }
+  .home .direct { grid-column: auto; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .home .direct .top { gap: 8px; min-height: 44px; font-size: 16px; }
+}
+@media (max-width: 374px) {
+  .home .direct .top { gap: 6px; padding: 0 6px 0 12px; font-size: 15px; }
+}
+
+/* Phone, sideways: a tap opens a side drawer */
+@media (min-width: 560px) and (max-height: 499px) {
+  .home { --rail: 270px; --drawer: 280px; --rail-top: 18px; --rail-bottom: 8px; --rail-gap: 14px; --head: 48px; --row: 44px; }
+  .home-page { display: flex; }
+  .home .rail { display: block; }
+  .home .rail-in { display: flex; padding-left: 12px; padding-right: 12px; }
+  .home .who { margin: 0; padding: 0; }
+  .home .name .full { font-size: 22px; }
+  .home .name .role { font-size: 14px; }
+  .home .menu { display: flex; min-height: 0; padding: 0; border: 0; }
+  .home .direct { margin-top: 0; padding-top: 0; border-top: 0; }
+  .home .direct.first { margin-top: 5px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .home .direct .top { gap: 12px; min-height: 40px; font-size: 15px; }
+  .home .top { font-size: 17px; }
+  .home .back img { object-fit: cover; object-position: 50% 62%; }
+  .home[data-page] .item > .sub { padding-left: 12px; padding-right: 12px; }
+  .home[data-page] .item.open > .sub { overflow-y: auto; }
+  .home[data-page] .sub-links { margin-top: 0; }
+  .home[data-page] .sub a, .home[data-page] .sub-links > span { font-size: 16px; }
+}
+
+/* ---------- Inner pages ---------- */
+.inner { --drawer: 301px; }
+.page { display: flex; min-height: 100vh; }
+.big { font-size: 76px; line-height: 0.98; letter-spacing: -0.045em; }
+.back-link {
+  align-self: flex-start; display: flex; align-items: center; gap: 10px;
+  min-height: 44px; font-weight: 500; text-decoration: none;
+}
+.to-menu { display: none; }
+.bar { display: none; }
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 16px; border: 1px solid var(--ink); background: var(--paper);
+  font-weight: 600; text-decoration: none; text-align: center;
+}
+
+.info { flex: 0 0 300px; border-right: 1px solid var(--line); }
+.stick {
+  position: sticky; top: 0; max-height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 24px; padding: 40px 28px 32px;
+}
+/* The case's name, shown beside the text once the big title has scrolled away */
+.reading {
+  display: grid; grid-template-rows: 0fr; margin-bottom: -24px; visibility: hidden; opacity: 0;
+  font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -0.03em;
+}
+.reading span { min-height: 0; overflow: hidden; }
+.past .reading { grid-template-rows: 1fr; margin-bottom: 0; visibility: visible; opacity: 1; }
+.index-btn { display: none; }
+.index { display: flex; flex-direction: column; gap: 2px; margin: 0 -12px; }
+.index a {
+  display: flex; align-items: center; min-height: 44px; padding: 4px 12px;
+  font-size: 17px; line-height: 1.35; text-decoration: none;
+}
+.index a[aria-current] { background-size: 100% 100%; color: var(--paper); }
+
+.lead { font-size: 18px; }
+
+/* Case */
+.read { flex: 1; min-width: 0; padding: 40px 56px 72px; }
+.case-main { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+.case-main p { font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+.case-main header { display: flex; flex-direction: column; gap: 12px; }
+.facts { margin-top: 12px; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 12px 20px; border-top: 1px solid var(--line); }
+.facts div { flex: 1 1 90px; display: flex; flex-direction: column; gap: 2px; }
+.facts div:first-child { flex-basis: 64px; }
+.facts div:nth-child(2) { flex-basis: 136px; }
+/* Four facts, with the company: one row where they fit, two by two in a narrow column */
+#summary { container-type: inline-size; }
+.facts.four { display: grid; grid-template-columns: auto auto auto auto; justify-content: space-between; }
+@container (max-width: 559px) { .facts.four { grid-template-columns: 1.6fr 1fr; justify-content: normal; } }
+.facts dt { font-size: 13px; line-height: 1.4; color: var(--grey); }
+.facts dd { line-height: 1.4; }
+.part { display: flex; flex-direction: column; gap: 14px; }
+.part h2 { font-size: 30px; line-height: 1.1; letter-spacing: -0.03em; }
+#summary, .part { scroll-margin-top: 40px; }
+.pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: none; object-position: 50% 62%; }
+.pic.mid { aspect-ratio: 3 / 2; }
+.part strong { font-weight: 600; }
+.lesson { padding: 28px 0; border: solid var(--line); border-width: 1px 0; }
+/* Pictures drawn with HTML inside a case: a chat, a workflow, a wireframe */
+.fig { margin: 18px 0 22px; display: flex; flex-direction: column; gap: 12px; }
+.case-main .fig p { font-size: 17px; line-height: 1.45; }
+.fig b { font-weight: 600; }
+.fig small { display: block; font-size: 14px; color: var(--grey); }
+.fig figcaption { font-size: 15px; line-height: 1.45; }
+.fig figcaption span { color: var(--grey); }
+.shot { background: #eef2fa; padding: 32px; }
+/* The bubbles have one fixed width, so the lines break in the same place on every screen */
+.talk { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; margin: 0 auto; }
+.say, .chat .note { width: 264px; max-width: 100%; }
+.say { padding: 12px 16px; background: var(--paper); }
+.say.cust { align-self: flex-start; }
+.say.ai { align-self: flex-end; background: var(--blue); color: var(--paper); }
+.say.ai small { color: #dbe3f8; }
+.lie { text-decoration: underline 3px #f08a5a; text-underline-offset: 4px; }
+.chat .note { align-self: flex-end; padding-left: 14px; border-left: 3px solid var(--orange); }
+/* Workflow in BPM shapes: a circle for the start, a diamond for the decision. The same drawing on every screen */
+.flowbox { padding: 28px 16px; }
+.flowbox svg { display: block; width: 100%; max-width: 400px; margin: 0 auto; font-size: 15px; }
+.flowbox text { fill: var(--ink); text-anchor: middle; }
+.flowbox text.l { text-anchor: start; }
+.flowbox .b { font-weight: 600; }
+.flowbox rect, .flowbox .gate, .flowbox .ev { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.case-main .flowbox .ft { margin: 0 0 24px; font-size: 16px; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
+.flowbox .ln path { fill: none; stroke: var(--ink); stroke-width: 1.5; marker-end: url(#tip); }
+.flowbox .judge rect { fill: var(--blue); stroke: var(--blue); }
+.flowbox .judge text { fill: var(--paper); }
+/* Wireframe: grey lines only, so it reads as a sketch of the idea */
+.wire { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; padding: 24px; background: #f1f2f4; color: #3b3f48; }
+.wire > div { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--paper); border: 1.5px solid #8a909c; }
+.case-main .wire p { font-size: 16px; }
+.wire .w-h { padding-bottom: 10px; border-bottom: 1.5px solid #c9ccd3; }
+.wire .w-h, .wire b { font-weight: 600; }
+.w-act { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.w-b { align-self: flex-start; max-width: 90%; padding: 10px 12px; border: 1.5px solid #8a909c; }
+.w-ai { align-self: flex-end; background: #e4e6ea; }
+.case-main .wire .w-wait, .case-main .wire .w-l { font-size: 14px; }
+.w-wait { padding-top: 10px; border-top: 1.5px dashed #8a909c; }
+.w-line { height: 40px; margin-top: auto; border: 1.5px solid #c9ccd3; }
+.w-l { margin-bottom: -8px; }
+.case-main .wire .w-q { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.w-in { padding: 10px 12px; border: 1.5px solid #8a909c; }
+.w-ck { display: flex; gap: 10px; align-items: flex-start; }
+.w-ck i { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid #6b717d; font-size: 13px; line-height: 17px; text-align: center; }
+.w-act { align-items: center; margin-top: auto; padding-top: 4px; }
+.w-act b { padding: 9px 14px; background: #3b3f48; color: var(--paper); }
+.w-act span { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  .shot { padding: 20px 16px; }
+}
+
+/* In a narrow column, also on tablets, the two halves of the wireframe go one under the other */
+#fig-key { container-type: inline-size; }
+@container (max-width: 599px) { .wire { grid-template-columns: 1fr; padding: 16px; } }
+
+/* Pictures of the shared vision case */
+#fig-prompt, #fig-canvas, #fig-test, #fig-follow { container-type: inline-size; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px; }
+.pane { min-width: 0; padding: 18px; background: var(--paper); }
+.case-main .fig .p-h { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1.5px solid var(--line); font-size: 16px; font-weight: 600; }
+.case-main .fig .blob { overflow-wrap: anywhere; font-size: 16px; line-height: 1.5; color: var(--grey); }
+.rule { background: none; color: var(--ink); font-weight: 600; text-decoration: underline 3px #f08a5a; text-underline-offset: 4px; }
+/* Steps: boxes joined by a short line */
+.steps { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.4; }
+.steps li { position: relative; padding: 9px 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.steps li + li::before { content: ""; position: absolute; left: 24px; top: -19.5px; height: 18px; border-left: 1.5px solid var(--ink); }
+.steps li b, .steps li span { display: block; }
+/* The canvas: each step is a column, with coloured edges for goal, tools and next step */
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px; }
+.b-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; border-bottom: 1.5px solid #b4c1e2; font-size: 16px; }
+.b-top > b { padding-bottom: 10px; }
+.b-tabs { display: flex; gap: 18px; }
+.case-main .fig .b-tabs { font-size: 16px; }
+@media (max-width: 359px) { .b-tabs { gap: 8px; } .case-main .fig .b-tabs { font-size: 15px; } }
+.b-tabs span { padding-bottom: 8px; color: var(--grey); }
+.b-tabs .on { margin-bottom: -1.5px; border-bottom: 3px solid var(--blue); color: var(--ink); font-weight: 600; }
+.stage { min-width: 0; padding: 16px; background: var(--paper); }
+.case-main .fig .st-h { font-weight: 600; font-size: 17px; }
+.case-main .fig .st-l { margin: 14px 0 6px; font-size: 14px; color: var(--grey); }
+.case-main .fig .cd { padding: 9px 12px; border: 1.5px solid var(--line); border-left: 4px solid var(--ink); font-size: 16px; line-height: 1.4; }
+.case-main .fig .cd + .cd { margin-top: 8px; }
+.case-main .fig .cd.goal { border-left-color: #f08a5a; }
+.case-main .fig .cd.tool { border-left-color: var(--blue); }
+.cd b, .cd span { display: block; }
+.cd u { text-decoration: none; color: var(--blue); font-weight: 600; }
+/* Test chat */
+.case-main .wire .w-ver { font-size: 14px; }
+.w-ver { margin-top: auto; padding-top: 6px; }
+.w-ver span { text-decoration: underline; text-underline-offset: 3px; }
+.w-edit .w-in { background: var(--paper); }
+/* Follow-ups */
+.case-main .fig .fu { line-height: 2.1; }
+.sel { display: inline-block; padding: 1px 10px; border: 1.5px solid var(--ink); border-radius: 8px; font-size: 16px; line-height: 1.6; }
+.fus { display: flex; flex-direction: column; gap: 14px; margin: 0; font-size: 16px; line-height: 1.4; }
+.fus dt { font-weight: 600; margin-bottom: 4px; }
+.fus dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+@container (max-width: 599px) {
+  .pair, .board { grid-template-columns: 1fr; }
+  .pair { padding: 16px; gap: 14px; }
+  .board { padding: 16px; gap: 14px; }
+}
+
+/* Pictures of the other three cases and vision.css */
+.sized { container-type: inline-size; }
+.case-main .fig .m-sub { font-size: 14px; color: var(--grey); }
+/* Dashboards: the same explanation, as a tooltip and as a sentence */
+.hint { position: relative; margin-bottom: 16px; padding: 10px 12px; border-radius: 6px; background: var(--ink); color: var(--paper); line-height: 1.4; }
+.case-main .fig .hint { font-size: 14px; }
+.hint::after { content: ""; position: absolute; left: 114px; top: 100%; border: 8px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.case-main .fig .hint-at { font-size: 16px; line-height: 1.4; }
+.hint-at i { display: inline-block; width: 18px; height: 18px; margin-left: 4px; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 12px; font-style: normal; font-weight: 600; line-height: 15px; text-align: center; }
+.case-main .fig .told { font-size: 16px; line-height: 1.5; }
+.case-main .fig .told + .told { margin-top: 10px; }
+.case-main .fig .m-big { margin: 4px 0 6px; font-size: 64px; font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.rows { margin: 0 0 14px; font-size: 16px; }
+.rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.rows dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rows .off { text-decoration: underline 3px #f08a5a; text-underline-offset: 4px; }
+.hours svg { display: block; width: 100%; max-width: 460px; margin: 0 auto 18px; font-size: 15px; }
+.case-main .fig .hours .p-h { border: 0; text-align: center; margin-bottom: 8px; }
+.hours text { fill: var(--ink); font-weight: 600; }
+.hours .g { fill: var(--grey); font-weight: 400; }
+.hours .wait { stroke: #8a909c; stroke-width: 4; stroke-dasharray: 2 8; stroke-linecap: round; }
+.hours .shift { stroke: var(--blue); stroke-width: 8; }
+.hours .done { fill: var(--blue); stroke: #eef2fa; stroke-width: 3; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; font-size: 16px; }
+.two > div { padding: 14px 18px; background: var(--paper); }
+.two dd { margin: 4px 0 0; font-size: 26px; font-weight: 600; }
+.two .on { background: var(--blue); color: var(--paper); }
+/* Service: notes and blueprint */
+.csd, .blue3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 24px; }
+.csd > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.case-main .csd .p-h { margin: 0; padding: 0; border: 0; }
+.case-main .csd .m-sub { margin-top: -8px; }
+.case-main .csd .nt { flex: 1; padding: 14px; font-size: 16px; line-height: 1.4; }
+.c-c .nt { background: var(--paper); }
+.c-s .nt { background: #f9d9c4; }
+.c-d .nt { background: var(--blue); color: var(--paper); }
+.bp { display: grid; grid-template-rows: subgrid; grid-row: span 4; min-width: 0; gap: 0; }
+.blue3 { row-gap: 0; }
+.case-main .bp p { font-size: 16px; line-height: 1.4; }
+.case-main .bp .bp-h { padding-bottom: 10px; font-weight: 600; font-size: 17px; }
+.case-main .bp .bp-l { font-size: 14px; color: var(--grey); }
+.bp-s, .bp-b { padding: 12px 14px; }
+.bp-s { background: var(--paper); }
+.bp-b { background: var(--blue); color: var(--paper); }
+.bp-b.sy { background: #162c70; }
+.case-main .bp-b .bp-l { color: #dbe3f8; }
+/* Where people work */
+.flowbox .later rect, .flowbox path.later { stroke-dasharray: 5 4; }
+.kv { margin: 0; font-size: 16px; line-height: 1.4; }
+.kv > div { display: flex; gap: 10px; padding: 3px 0; }
+.kv dt { flex: none; width: 84px; color: #565b66; }
+.kv dd { margin: 0; }
+.wire .ev { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1.5px solid #c9ccd3; }
+.wire .ev i { height: 18px; border: 1.5px solid #8a909c; }
+.wire .ev .bt { width: 50%; background: #8a909c; }
+.case-main .wire .ev .w-l { margin: 0; }
+@container (max-width: 599px) {
+  .csd, .blue3, .hours { padding: 16px; }
+  .csd, .blue3 { grid-template-columns: 1fr; }
+  .csd { gap: 22px; }
+  .bp { grid-row: auto; grid-template-rows: none; }
+  .bp + .bp { margin-top: 20px; }
+}
+@container (max-width: 419px) { .two { gap: 10px; } .two > div { padding: 12px; } .two dd { font-size: 22px; } }
+
+/* The way to the next case: its name, and its opening sentence as the hook */
+.next {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 24px; background: var(--blue); color: var(--paper); text-decoration: none;
+}
+.next svg { flex: none; }
+.next-text { display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.next small { font-size: 15px; }
+.next strong { font-size: 26px; line-height: 1.15; font-weight: 500; letter-spacing: -0.03em; }
+
+/* Highlighted passages inside a text, in two tints of the site's colors:
+   <mark class="result"> burnt orange, the result of a case
+   <mark class="idea"> blue, an idea that shows how Rodrigo thinks */
+mark {
+  padding: 0.08em 0.2em; margin: 0 -0.2em;
+  color: var(--ink);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+mark.result { background: #f8d6c5; }
+mark.idea { background: #cfdbf0; }
+
+/* About Me. Where the menu with his name is hidden, the title says the name */
+.me-name { display: none; }
+.about-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; padding: 40px 56px 72px; }
+/* However wide the screen, the page's own column stays in the middle of the space beside the menu */
+@media (min-width: 1100px) { .about-main > * { width: 100%; max-width: 728px; margin-left: auto; margin-right: auto; } }
+.about-main header { display: flex; flex-direction: column; gap: 8px; }
+.key { display: flex; flex-direction: column; gap: 4px; }
+.key span { position: relative; display: flex; align-items: center; min-height: 24px; padding-left: 28px; font-size: 15px; line-height: 1.4; }
+.key .dot { --x: 8px; }
+.links { display: flex; flex-direction: column; gap: 8px; }
+.tailored { padding: 4px 0; font-size: 15px; line-height: 1.5; color: var(--grey); text-decoration: none; }
+.tailored u { display: block; color: var(--ink); }
+.tailored:hover u { color: var(--blue); }
+/* Where the menu is beside the page, it already has the LinkedIn link */
+@media (min-width: 1100px) { .by-tablet { display: none; } }
+
+/* Timeline. Lanes sit at 16, 52, 88 and 124px; --s shrinks them on phones. */
+.time { --s: 1; padding-bottom: 12px; }
+.time li {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  min-height: 60px; padding: 8px 0 8px calc(136px * var(--s) + 20px); scroll-margin-top: 0;
+}
+.time svg { position: absolute; left: calc(18px * (1 - var(--s)) * 0.13); top: 0; width: calc(136px * var(--s)); height: 100%; overflow: visible; }
+.time path { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+.time path.gap { stroke: var(--paper); stroke-width: 10; stroke-linecap: butt; }
+.time .dot { --x: calc(var(--lane) * var(--s) + 18px * (1 - var(--s)) * 0.13); }
+.time .l0 { --lane: 16px; } .time .l1 { --lane: 52px; } .time .l2 { --lane: 88px; } .time .l3 { --lane: 124px; }
+.dot { position: absolute; left: var(--x); top: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--blue); }
+.dot.company { width: 16px; height: 16px; }
+.dot.branch { width: 14px; height: 14px; border: 3px solid var(--blue); background: var(--paper); }
+.dot.case { width: 12px; height: 12px; border-radius: 0; background: var(--orange); }
+.dot.start { width: 8px; height: 8px; }
+.time li.company { min-height: 76px; }
+.time li.now { min-height: 72px; }
+.time li.case { min-height: 52px; }
+.time li.merge { min-height: 28px; height: 28px; padding: 0; }
+.time li.start { min-height: 44px; }
+.time li.start.join { min-height: 64px; }
+.time h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+.time .now h2 { font-size: 21px; line-height: 1.25; }
+.time h3 { font-size: 17px; line-height: 1.4; }
+.time p { font-size: 15px; color: var(--grey); }
+.time .text { max-width: 560px; margin-top: 4px; font-size: 16px; color: var(--ink); }
+.time a { display: flex; align-items: center; min-height: 44px; line-height: 1.35; }
+
+/* Tablet and down: the menu gives way to a link back to the home */
+@media (max-width: 1099px) {
+  .inner .rail, .me { display: none; }
+  .me-name { display: inline; }
+  .to-menu { display: flex; }
+}
+
+/* Phone, upright or sideways */
+@media (max-width: 767px), (max-width: 1099px) and (max-height: 499px) {
+  .about .to-menu { display: none; }
+  .page { flex-direction: column; }
+  .bar, .case .stick {
+    position: sticky; top: 0; z-index: 2; display: flex; flex-direction: row; align-items: center; gap: 8px;
+    max-height: none; overflow: visible; padding: 8px 20px; background: var(--paper); border-bottom: 1px solid var(--line);
+  }
+  .bar .back-link { margin-right: auto; }
+  .bar .btn { min-height: 44px; padding: 0 12px; font-size: 15px; white-space: nowrap; }
+  .big { font-size: clamp(40px, 12.3vw, 48px); }
+
+  .case .info { display: contents; }
+  .case .stick { justify-content: space-between; gap: 16px; }
+  .case .stick .back-link { flex: none; align-self: auto; }
+  .index-btn { display: flex; justify-content: flex-start; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px; font-size: 15px; }
+  .index-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A slim line under the bar, so the text never moves */
+  .reading, .past .reading {
+    display: block; position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 5px 20px 7px;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    font-size: 15px; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .reading span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .index-btn .chev { transform: rotate(90deg); }
+  .index-btn[aria-expanded="true"] .chev { transform: rotate(-90deg); }
+  .case .index {
+    display: none; position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 8px 20px 16px;
+    max-height: calc(100vh - 61px); overflow-y: auto;
+    background: var(--paper); border: solid var(--line); border-width: 1px 0;
+  }
+  .case .index.open { display: flex; }
+  .case .index a { min-height: 48px; }
+  .read { width: 100%; padding: 28px 20px 56px; }
+  .case-main { gap: 28px; margin: 0 auto; }
+  .case-main p { font-size: 17px; }
+  .part { gap: 12px; }
+  .part, #summary { scroll-margin-top: 112px; }
+  .pic { object-fit: cover; }
+  .pic.mid, .pic[loading] { object-fit: none; }
+
+  .about .about-main, .about .info, .about .stick { display: contents; }
+  .about .page > .bar { order: 0; }
+  .about-main header { order: 1; padding: 28px 20px 0; }
+  .about .intro { order: 2; padding: 28px 20px 0; }
+  .about .years { order: 3; margin: 20px 8px 0; }
+  .about .key { order: 4; margin: 20px 20px 0; }
+  /* The two buttons are already in the bar, so only the small link stays, under the introduction */
+  .about .links { order: 2; padding: 16px 20px 0; }
+  .about .links .btn { display: none; }
+  .tailored { display: block; min-height: 44px; padding: 0; }
+  .time { --s: 0.5556; order: 5; padding: 28px 20px 56px; }
+  .time li { padding-left: 94px; scroll-margin-top: 76px; }
+}
+
+/* Sideways phone: the bar has room for the name */
+@media (min-width: 560px) and (max-width: 767px), (max-width: 1099px) and (max-height: 499px) {
+  .reading, .past .reading { position: static; flex: 1; min-width: 0; padding: 0; border: 0; }
+}
+
+/* Where a list opens by pointing at it, there is nothing to click: keep the plain arrow */
+@media (hover: hover) {
+  [data-menu="side"] button.top, [data-menu="side"] button.top * { cursor: default; }
+}
+
+/* Every menu link fills blue on hover, keyboard focus and press. */
+.top:focus-visible, .top:active, .sub a:focus-visible, .sub a:active,
+.index a:focus-visible, .index a:active { background-size: 100% 100%; color: var(--paper); }
+@media (hover: hover) {
+  .top:hover, .sub a:hover, .sub-links > span:hover, .index a:hover { background-size: 100% 100%; color: var(--paper); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  /* Slow at the end, and a little faster to close than to open. .ready comes after the first drawing */
+  .ready { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+  /* The whole box is the link; its arrow leans toward the next case */
+  .next svg { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .next:hover svg, .next:focus-visible svg { transform: translateX(6px); }
+  .ready .chev, .index-btn .chev { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reading { transition: grid-template-rows 0.25s ease-out, margin 0.25s ease-out, opacity 0.2s ease-out, visibility 0s 0.25s; }
+  .past .reading { transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out, visibility 0s; }
+  .ready .top, .ready .sub a, .ready .sub-links > span, .ready .cases .org, .index a {
+    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease-out;
+  }
+  [data-menu="unfold"] .ready .sub { transition: grid-template-rows 0.25s var(--ease), margin 0.25s var(--ease), visibility 0s 0.25s; }
+  [data-menu="unfold"] .ready .item.open > .sub { transition: grid-template-rows 0.35s var(--ease), margin 0.35s var(--ease), visibility 0s; }
+  /* A side drawer is always solid white. It opens from the menu's edge like a curtain, while its words settle.
+     From one drawer to the next, the new one opens over the old, which then closes behind it */
+  [data-menu="side"] .ready .item > .sub { clip-path: inset(0 100% 0 0); transition: clip-path 0.35s ease-in-out, visibility 0s 0.35s; }
+  [data-menu="side"] .ready .item.open > .sub { z-index: 3; clip-path: inset(0); transition: clip-path 0.5s var(--ease), visibility 0s; }
+  [data-menu="side"] .ready.busy-switch .item:not(.open) > .sub { transition-delay: 0.05s, 0.4s; }
+  [data-menu="side"] .ready .sub > * { transform: translateX(-24px); transition: transform 0s 0.55s; }
+  [data-menu="side"] .ready .item.open > .sub > * { transform: none; transition: transform 0.5s var(--ease); }
+  [data-menu="side"] .flow { transition: opacity 0.5s ease-out; }
+  [data-menu="side"] .flowing .flow img { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+
+/* Very narrow phones */
+@media (max-width: 359px) {
+  .bar { gap: 6px !important; padding: 8px 12px !important; }
+  .bar .btn { padding: 0 8px; font-size: 14px; }
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page not found, Rodrigo Yoshimoto</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- GitHub Pages shows this for any wrong address, so its paths start at the site root -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="inner">
+<main class="read">
+  <h1 class="big">Page not found</h1>
+  <p class="lead grey" style="margin: 16px 0 24px">This address does not lead anywhere.</p>
+  <a class="btn" href="/" style="display: inline-flex">Go to the home</a>
+</main>
+<script>
+// Under /pt/ and /es/ the page speaks that language
+const words = {
+  pt: ['pt-BR', 'Página não encontrada', 'Este endereço não leva a lugar nenhum.', 'Ir para o início'],
+  es: ['es', 'Página no encontrada', 'Esta dirección no lleva a ninguna parte.', 'Ir al inicio'],
+}[location.pathname.split('/')[1]];
+if (words) {
+  const [lang, title, text, home] = words;
+  document.documentElement.lang = lang;
+  document.title = title + ', Rodrigo Yoshimoto';
+  document.querySelector('h1').textContent = title;
+  document.querySelector('.lead').textContent = text;
+  const link = document.querySelector('.btn');
+  link.textContent = home;
+  link.href = location.pathname.slice(0, 4);
+}
+</script>
+</body>
+</html>
